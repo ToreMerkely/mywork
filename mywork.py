@@ -199,7 +199,9 @@ def pr_color(prs):
     if any(not t["isResolved"] for p in prs for t in p["reviewThreads"]):
         return "findings"
     if "running" in reviews or any(
-            c.get("status", "COMPLETED") != "COMPLETED" or c.get("state") in ("PENDING", "EXPECTED")
+            # GitHub can leave a finished check at IN_PROGRESS; a conclusion means it is done.
+            (c.get("status", "COMPLETED") != "COMPLETED" and not c.get("conclusion"))
+            or c.get("state") in ("PENDING", "EXPECTED")
             for c in checks):
         return "running"
     if any(p["reviewDecision"] == "APPROVED" for p in prs):
